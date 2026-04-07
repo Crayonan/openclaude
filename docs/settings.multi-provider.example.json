@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/crayonan/openclaude/main/src/utils/settings/schema.json",
+
+  // ---------------------------------------------------------------------------
+  // agentModels — define each provider connection once, keyed by a model alias.
+  // These are used ONLY by the agentRouting table below; they do not affect
+  // the primary interactive session (which uses environment variables).
+  //
+  // Copy this file to ~/.claude/settings.json and fill in your real values.
+  // Never commit this file — api_key values are stored in plaintext.
+  // ---------------------------------------------------------------------------
+  "agentModels": {
+
+    // ── z.ai coding plan ─────────────────────────────────────────────────────
+    // OpenAI-compatible endpoint from your z.ai plan dashboard.
+    // Used for fast, coding-focused sub-agents (Explore, Plan).
+    "z.ai-coder": {
+      "base_url": "https://api.z.ai/v1",
+      "api_key": "your-z-ai-key-here"
+    },
+
+    // ── Vertex AI gateway ────────────────────────────────────────────────────
+    // Google Vertex AI exposes an OpenAI-compatible endpoint.
+    // Replace REGION and YOUR_PROJECT_ID with your GCP values.
+    // For api_key, use a short-lived Google access token:
+    //   gcloud auth print-access-token
+    // For production, prefer Workload Identity Federation instead.
+    "vertex-gateway": {
+      "base_url": "https://us-central1-aiplatform.googleapis.com/v1beta1/projects/YOUR_PROJECT_ID/locations/us-central1/endpoints/openapi",
+      "api_key": "your-gcp-access-token-here"
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // agentRouting — map agent identifiers to a model alias from agentModels.
+  //
+  // Keys are matched against:
+  //   1. The agent's name (if it has one)
+  //   2. The agent's subagent_type  (e.g. "Explore", "Plan", "general-purpose")
+  //   3. "default" — catch-all fallback
+  //
+  // When no match is found, the global environment-variable provider is used.
+  // ---------------------------------------------------------------------------
+  "agentRouting": {
+    // Coding-focused sub-agents → z.ai
+    "Explore": "z.ai-coder",
+    "Plan": "z.ai-coder",
+
+    // General-purpose heavy tasks → Vertex AI gateway
+    "general-purpose": "vertex-gateway",
+
+    // Catch-all: route unknown agents to z.ai
+    "default": "z.ai-coder"
+  }
+}
